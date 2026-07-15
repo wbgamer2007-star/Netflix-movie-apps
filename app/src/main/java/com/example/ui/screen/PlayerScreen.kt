@@ -120,13 +120,9 @@ fun PlayerScreen(
         }
     }
 
-    // Reference to PlayerView to clear connection safely on dispose
-    var playerViewRef by remember { mutableStateOf<PlayerView?>(null) }
-
-    // Dispose Player and clear references
+    // Dispose Player
     DisposableEffect(exoPlayer) {
         onDispose {
-            playerViewRef?.player = null
             exoPlayer.stop()
             exoPlayer.release()
         }
@@ -291,12 +287,13 @@ fun PlayerScreen(
                 factory = { ctx ->
                     val view = LayoutInflater.from(ctx).inflate(R.layout.exo_player_view, null) as PlayerView
                     view.player = exoPlayer
-                    playerViewRef = view
                     view
                 },
                 update = { view ->
                     view.player = exoPlayer
-                    playerViewRef = view
+                },
+                onRelease = { view ->
+                    view.player = null
                 },
                 modifier = Modifier.fillMaxSize()
             )

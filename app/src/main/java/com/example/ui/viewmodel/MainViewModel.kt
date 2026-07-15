@@ -48,7 +48,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     init {
+        viewModelScope.launch {
+            repository.allMoviesFlow.collect { movies ->
+                if (movies.isNotEmpty() && _uiState.value is UiState.Loading) {
+                    _uiState.value = UiState.Success(movies)
+                } else if (_uiState.value is UiState.Success) {
+                    _uiState.value = UiState.Success(movies)
+                }
+            }
+        }
         fetchMovies(forceRefresh = false)
+        startRealTimeSync()
+    }
+
+    private fun startRealTimeSync() {
+        viewModelScope.launch {
+            while (true) {
+                kotlinx.coroutines.delay(3000)
+                try {
+                    repository.refreshMovies()
+                } catch (e: Exception) {
+                    // Ignore errors during background polling
+                }
+            }
+        }
     }
 
     fun fetchMovies(forceRefresh: Boolean) {
@@ -61,17 +84,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
             try {
                 repository.refreshMovies()
-                // Listen to flow
-                repository.allMoviesFlow.collect { movies ->
-                    _uiState.value = UiState.Success(movies)
-                }
             } catch (e: Exception) {
                 e.printStackTrace()
                 // Recover from cache if available
                 val cachedMovies = repository.allMoviesFlow.first()
-                if (cachedMovies.isNotEmpty()) {
-                    _uiState.value = UiState.Success(cachedMovies)
-                } else {
+                if (cachedMovies.isEmpty()) {
                     _uiState.value = UiState.Error(e.localizedMessage ?: "Failed to connect to network")
                 }
             } finally {

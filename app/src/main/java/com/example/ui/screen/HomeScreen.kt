@@ -371,7 +371,7 @@ fun CategoryRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
-            items(movies) { movie ->
+            items(movies, key = { it.id }) { movie ->
                 MovieCard(movie = movie, onClick = { onMovieClick(movie) })
             }
         }

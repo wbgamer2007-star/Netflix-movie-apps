@@ -22,4 +22,10 @@ interface MovieDao {
 
     @Query("DELETE FROM movies")
     suspend fun clearMovies()
+
+    @androidx.room.Transaction
+    suspend fun replaceMovies(movies: List<MovieEntity>) {
+        clearMovies()
+        insertMovies(movies)
+    }
 }

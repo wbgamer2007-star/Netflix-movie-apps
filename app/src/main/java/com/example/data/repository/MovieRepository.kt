@@ -23,8 +23,7 @@ class MovieRepository(
             } ?: emptyList()
 
             if (moviesList.isNotEmpty()) {
-                movieDao.clearMovies()
-                movieDao.insertMovies(moviesList.map { MovieEntity.fromMovie(it) })
+                movieDao.replaceMovies(moviesList.map { MovieEntity.fromMovie(it) })
             } else {
                 // If remote database is empty, check if we need to load fallbacks
                 val cached = movieDao.getAllMovies()
