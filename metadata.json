@@ -1,0 +1,8 @@
+{
+  "name": "Remix: CineGlass",
+  "description": "Premium Movie Streaming App with Android 17 Liquid Glassmorphism and Real-Time Firebase Administration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
